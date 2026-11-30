@@ -57,7 +57,7 @@
         <palantir-java-format.version>2.39.0</palantir-java-format.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <pmd-plugin.version>3.28.0</pmd-plugin.version>
-        <pmd.version>7.28.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
     </properties>
 
     <dependencyManagement>
