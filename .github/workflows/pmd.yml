@@ -23,7 +23,12 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Generate PMD reports (non-blocking)
-        run: ./mvnw -B -ntp -Ppmd-trial -DskipTests verify
+        # Allow more time for Maven Central rate limits; Resolver honors Retry-After.
+        run: >-
+          ./mvnw -B -ntp -Ppmd-trial -DskipTests
+          -Daether.connector.http.retryHandler.count=5
+          -Daether.connector.http.retryHandler.interval=15000
+          verify
       - name: Render PMD summary
         if: always()
         run: python3 .github/scripts/pmd_report.py >> "$GITHUB_STEP_SUMMARY"
