@@ -58,7 +58,8 @@ jobs:
       - name: Set up GraalVM
         uses: graalvm/setup-graalvm@v1
         with:
-          java-version: "21"
+          # Quarkus 3.40 requires GraalVM 25 for native image builds.
+          java-version: "25"
           distribution: graalvm-community
           cache: maven
           github-token: ${{ secrets.GITHUB_TOKEN }}
