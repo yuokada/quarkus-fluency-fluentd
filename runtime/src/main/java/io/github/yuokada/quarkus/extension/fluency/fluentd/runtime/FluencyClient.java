@@ -1,15 +1,31 @@
 package io.github.yuokada.quarkus.extension.fluency.fluentd.runtime;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.MonthDay;
+import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.Year;
+import java.time.YearMonth;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.jboss.logging.Logger;
 import org.komamitsu.fluency.Fluency;
 import org.komamitsu.fluency.fluentd.FluencyBuilderForFluentd;
+import org.komamitsu.fluency.fluentd.recordformat.FluentdRecordFormatter;
 import io.quarkus.runtime.Startup;
 
 /**
@@ -46,11 +62,41 @@ public class FluencyClient {
             builder.setBufferChunkInitialSize(config.bufferChunkInitialSize());
             builder.setBufferChunkRetentionSize(config.bufferChunkRetentionSize());
             builder.setBufferChunkRetentionTimeMillis(config.bufferChunkRetentionTimeMillis());
+            builder.setRecordFormatter(createRecordFormatter());
             fluency = builder.build(config.host(), config.port());
             LOG.infof("Fluency client initialized — target: %s:%d", config.host(), config.port());
         } catch (Exception e) {
             LOG.warnf("Failed to initialize Fluency client (%s). Log forwarding disabled.", e.getMessage());
         }
+    }
+
+    private static FluentdRecordFormatter createRecordFormatter() {
+        SimpleModule javaTimeFormat = new SimpleModule("FluencyJavaTimeFormat") {
+            @Override
+            public void setupModule(SetupContext context) {
+                super.setupModule(context);
+                var stringFormat = JsonFormat.Value.forShape(JsonFormat.Shape.STRING);
+                // Preserve the wire format of legacy Date and Calendar values.
+                for (Class<?> type : List.of(
+                        Duration.class,
+                        Instant.class,
+                        LocalDate.class,
+                        LocalDateTime.class,
+                        LocalTime.class,
+                        MonthDay.class,
+                        OffsetDateTime.class,
+                        OffsetTime.class,
+                        Year.class,
+                        YearMonth.class)) {
+                    context.configOverride(type).setFormat(stringFormat);
+                }
+                context.configOverride(ZonedDateTime.class)
+                        .setFormat(stringFormat.withFeature(JsonFormat.Feature.WRITE_DATES_WITH_ZONE_ID));
+            }
+        };
+        var formatterConfig = new FluentdRecordFormatter.Config();
+        formatterConfig.setJacksonModules(List.of(new JavaTimeModule(), javaTimeFormat));
+        return new FluentdRecordFormatter(formatterConfig);
     }
 
     private void validateConfig() {

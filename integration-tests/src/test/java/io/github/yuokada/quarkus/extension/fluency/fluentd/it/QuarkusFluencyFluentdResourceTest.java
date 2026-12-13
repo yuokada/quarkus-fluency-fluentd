@@ -1,7 +1,12 @@
 package io.github.yuokada.quarkus.extension.fluency.fluentd.it;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.output.WaitingConsumer;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -14,6 +19,8 @@ import static org.hamcrest.Matchers.is;
 @QuarkusTest
 @QuarkusTestResource(FluentdTestResource.class)
 public class QuarkusFluencyFluentdResourceTest {
+
+    GenericContainer<?> fluentd;
 
     @Test
     public void testHelloEndpoint() {
@@ -32,14 +39,27 @@ public class QuarkusFluencyFluentdResourceTest {
     }
 
     @Test
-    public void testEmitEndpoint() {
-        // No real Fluentd in tests — 200 or 503 both acceptable
-        int status = given().when()
-                .post("/quarkus-fluency-fluentd/emit?tag=test.tag&message=hello")
+    public void testEmitDeliversJavaTimeValuesAsStrings() throws TimeoutException {
+        WaitingConsumer output = new WaitingConsumer();
+        fluentd.followOutput(output);
+
+        given().when()
+                .post("/quarkus-fluency-fluentd/emit?tag=test.java-time&message=hello")
                 .then()
-                .extract()
-                .statusCode();
-        Assertions.assertTrue(status == 200 || status == 503, "Expected 200 or 503 but got: " + status);
+                .statusCode(200);
+
+        output.waitUntil(
+                frame -> {
+                    String line = frame.getUtf8String();
+                    return line.contains("test.java-time:")
+                            && line.contains("\"instant\":\"2026-04-21T06:43:00.123456789Z\"")
+                            && line.contains("\"calendar\":{\"date\":\"2026-04-21\"}")
+                            && line.contains("\"zoned\":\"2026-04-21T15:43:00+09:00[Asia/Tokyo]\"")
+                            && line.contains("\"duration\":\"PT30S\"")
+                            && line.contains("\"legacyDate\":0");
+                },
+                10,
+                TimeUnit.SECONDS);
     }
 
     @Test

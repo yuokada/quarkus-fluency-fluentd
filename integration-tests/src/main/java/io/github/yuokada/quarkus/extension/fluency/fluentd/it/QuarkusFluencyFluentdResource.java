@@ -23,6 +23,11 @@
  */
 package io.github.yuokada.quarkus.extension.fluency.fluentd.it;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -61,6 +66,11 @@ public class QuarkusFluencyFluentdResource {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("message", resolvedMessage);
         data.put("source", "quarkus-fluency-fluentd");
+        data.put("instant", Instant.parse("2026-04-21T06:43:00.123456789Z"));
+        data.put("calendar", Map.of("date", LocalDate.of(2026, 4, 21)));
+        data.put("zoned", ZonedDateTime.parse("2026-04-21T15:43:00+09:00[Asia/Tokyo]"));
+        data.put("duration", Duration.ofSeconds(30));
+        data.put("legacyDate", new Date(0));
 
         boolean accepted = fluencyClient.emit(resolvedTag, data);
         if (accepted) {

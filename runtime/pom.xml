@@ -25,6 +25,10 @@
             <artifactId>fluency-fluentd</artifactId>
             <version>${fluency.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
         <!-- Optional: health check is registered only when smallrye-health is on the classpath
              AND quarkus.fluency.health.enabled=true (controlled via HealthBuildItem) -->
         <dependency>

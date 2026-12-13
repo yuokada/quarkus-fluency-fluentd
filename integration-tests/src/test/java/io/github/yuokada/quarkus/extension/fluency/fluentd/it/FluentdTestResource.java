@@ -39,6 +39,11 @@ public class FluentdTestResource implements QuarkusTestResourceLifecycleManager 
     }
 
     @Override
+    public void inject(TestInjector testInjector) {
+        testInjector.injectIntoFields(fluentd, new TestInjector.MatchesType(GenericContainer.class));
+    }
+
+    @Override
     public void stop() {
         if (fluentd != null && fluentd.isRunning()) {
             fluentd.stop();

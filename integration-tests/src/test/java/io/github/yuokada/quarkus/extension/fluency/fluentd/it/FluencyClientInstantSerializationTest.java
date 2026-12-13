@@ -12,26 +12,7 @@ import io.quarkus.test.junit.QuarkusTest;
 
 import io.github.yuokada.quarkus.extension.fluency.fluentd.runtime.FluencyClient;
 
-/**
- * Snapshot of how {@link FluencyClient} handles {@link Instant} values inside an emit payload.
- *
- * <p>Fluency 2.7.4 encodes {@code Map<String, Object>} payloads with msgpack-jackson. Neither
- * msgpack-jackson nor Fluency register {@code jackson-datatype-jsr310} by default, so
- * {@code java.time.Instant} is not a natively supported payload value in this configuration.
- *
- * <p>This test pins the three relevant outcomes:
- *
- * <ul>
- *   <li>{@code Instant#toEpochMilli()} (long) — serializable.
- *   <li>{@code Instant#toString()} (ISO-8601 String) — serializable.
- *   <li>Raw {@code Instant} value — serialization fails; because {@link FluencyClient#emit}
- *       only catches {@link java.io.IOException}, any msgpack/Jackson {@link RuntimeException}
- *       propagates to the caller.
- * </ul>
- *
- * <p>If a Fluency upgrade or a future change registers {@code JavaTimeModule} on the internal
- * {@code ObjectMapper}, the raw-Instant assertion below should be relaxed to expect {@code true}.
- */
+/** Verifies that Instant payloads serialize without requiring caller-side conversion. */
 @QuarkusTest
 @QuarkusTestResource(FluentdTestResource.class)
 public class FluencyClientInstantSerializationTest {
@@ -60,17 +41,11 @@ public class FluencyClientInstantSerializationTest {
     }
 
     @Test
-    public void emitWithRawInstantValuePropagatesUncheckedException() {
+    public void emitAcceptsRawInstantValue() {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("message", "instant-raw");
         data.put("timestamp", FIXED);
 
-        // Snapshot (fluency 2.7.4): raw Instant is not a supported msgpack value and Fluency's
-        // Jackson ObjectMapper has no JavaTimeModule. FluencyClient.emit() only catches
-        // IOException, so an unchecked serialization error surfaces to the caller.
-        Assertions.assertThrows(
-                RuntimeException.class,
-                () -> fluencyClient.emit("it.instant.raw", data),
-                "raw Instant must fail msgpack serialization until JavaTimeModule is wired in");
+        Assertions.assertTrue(fluencyClient.emit("it.instant.raw", data), "raw Instant must serialize");
     }
 }
