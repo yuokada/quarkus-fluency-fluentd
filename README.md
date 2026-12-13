@@ -49,7 +49,7 @@ public class MyService {
 
 `emit()` returns `false` (and does not throw) when Fluentd is unreachable, so no special error handling is required in application code.
 
-Pass `java.time` values such as `Instant`, `LocalDate`, and `ZonedDateTime` directly in record fields, including nested maps and lists. Fluency sends these values as ISO-8601 strings. An `Instant` such as `2026-04-21T06:43:00.123456789Z` retains its nanosecond precision.
+Pass `Instant`, `LocalDate`, and `ZonedDateTime` directly in record fields, including nested maps and lists. Fluency sends them using each type's standard ISO string representation. `Instant` retains nanosecond precision, and `ZonedDateTime` retains the zone ID.
 
 ## Centralized Log Management
 

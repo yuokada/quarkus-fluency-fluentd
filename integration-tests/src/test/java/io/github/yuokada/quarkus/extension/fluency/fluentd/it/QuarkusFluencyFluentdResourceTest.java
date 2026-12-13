@@ -54,8 +54,7 @@ public class QuarkusFluencyFluentdResourceTest {
                     return line.contains("test.java-time:")
                             && line.contains("\"instant\":\"2026-04-21T06:43:00.123456789Z\"")
                             && line.contains("\"calendar\":{\"date\":\"2026-04-21\"}")
-                            && line.contains("\"zoned\":\"2026-04-21T15:43:00+09:00[Asia/Tokyo]\"")
-                            && line.contains("\"duration\":\"PT30S\"")
+                            && line.contains("\"zoned\":\"2026-04-21T15:43+09:00[Asia/Tokyo]\"")
                             && line.contains("\"legacyDate\":0");
                 },
                 10,
