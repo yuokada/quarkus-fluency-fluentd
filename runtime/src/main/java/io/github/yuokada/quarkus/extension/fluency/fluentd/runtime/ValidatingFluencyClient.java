@@ -20,6 +20,16 @@ public class ValidatingFluencyClient {
     @Inject
     FluencyClient delegate;
 
+    /**
+     * Validates the tag and record, then emits it using {@link FluencyClient#emit(String, Map)}.
+     *
+     * @param tag the Fluentd tag
+     * @param data the record fields, which may include {@link java.time.Instant},
+     *     {@link java.time.LocalDate}, and {@link java.time.ZonedDateTime} values
+     * @return {@code true} if the record was accepted into the buffer
+     * @throws IllegalArgumentException if the tag or record is invalid or a field cannot be
+     *     serialized
+     */
     public boolean emit(String tag, Map<String, Object> data) {
         validateTag(tag);
         validateData(data);

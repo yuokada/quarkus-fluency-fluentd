@@ -1,11 +1,20 @@
 package io.github.yuokada.quarkus.extension.fluency.fluentd.it;
 
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.GenericContainer;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 
+import io.github.yuokada.quarkus.extension.fluency.fluentd.it.FluentdTestResource.InjectFluentdContainer;
+
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
@@ -14,6 +23,9 @@ import static org.hamcrest.Matchers.is;
 @QuarkusTest
 @QuarkusTestResource(FluentdTestResource.class)
 public class QuarkusFluencyFluentdResourceTest {
+
+    @InjectFluentdContainer
+    GenericContainer<?> fluentd;
 
     @Test
     public void testHelloEndpoint() {
@@ -32,14 +44,28 @@ public class QuarkusFluencyFluentdResourceTest {
     }
 
     @Test
-    public void testEmitEndpoint() {
-        // No real Fluentd in tests — 200 or 503 both acceptable
-        int status = given().when()
-                .post("/quarkus-fluency-fluentd/emit?tag=test.tag&message=hello")
+    public void testEmitDeliversJavaTimeValuesAsStrings() throws Exception {
+        String message = UUID.randomUUID().toString();
+        var receivedRecord = new CompletableFuture<String>();
+        fluentd.followOutput(frame -> {
+            String line = frame.getUtf8String();
+            if (line.contains("test.java-time:") && line.contains("\"message\":\"" + message + "\"")) {
+                receivedRecord.complete(line);
+            }
+        });
+
+        given().when()
+                .post("/quarkus-fluency-fluentd/emit?tag=test.java-time&message=" + message)
                 .then()
-                .extract()
-                .statusCode();
-        Assertions.assertTrue(status == 200 || status == 503, "Expected 200 or 503 but got: " + status);
+                .statusCode(200);
+
+        assertThat(
+                receivedRecord.get(10, TimeUnit.SECONDS),
+                allOf(
+                        containsString("\"instant\":\"2026-04-21T06:43:00.123456789Z\""),
+                        containsString("\"calendar\":[{\"date\":\"2026-04-21\"}]"),
+                        containsString("\"zoned\":\"2026-04-21T15:43:00+09:00[Asia/Tokyo]\""),
+                        containsString("\"legacyDate\":0")));
     }
 
     @Test

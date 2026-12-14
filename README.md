@@ -49,6 +49,8 @@ public class MyService {
 
 `emit()` returns `false` (and does not throw) when Fluentd is unreachable, so no special error handling is required in application code.
 
+Pass `Instant`, `LocalDate`, and `ZonedDateTime` directly in record fields, including nested maps and lists. Fluency sends them using each type's standard ISO string representation. `Instant` retains nanosecond precision, and `ZonedDateTime` retains the zone ID.
+
 ## Centralized Log Management
 
 This extension is one approach to forwarding application events to a centralized log management stack such as **EFK (Elasticsearch + Fluentd + Kibana)**.
