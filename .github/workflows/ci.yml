@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ "master", "main" ]
+    branches: [ "master", "main", "ci/validate-quarkus-bootstrap-83" ]
   pull_request:
     branches: [ "master", "main" ]
 
@@ -12,30 +12,58 @@ concurrency:
 
 jobs:
   build:
-    name: Build & Test (Java ${{ matrix.java }})
+    name: Build & Test (Java ${{ matrix.java }}, ${{ matrix.cache }} cache, trial ${{ matrix.trial }})
     timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         java: [ "17", "25" ]
+        cache: [ empty, checkstyle ]
+        trial: [ 1, 2 ]
 
     steps:
       - uses: actions/checkout@v7
+
+      - name: Initialize isolated Maven repository
+        run: mkdir "$RUNNER_TEMP/bootstrap-maven"
+
+      - name: Set up Java 17 to seed the Checkstyle cache
+        if: matrix.cache == 'checkstyle'
+        uses: actions/setup-java@v6
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Seed the Checkstyle dependency cache
+        if: matrix.cache == 'checkstyle'
+        run: mvn -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/bootstrap-maven" -Pcheckstyle-trial validate
 
       - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@v6
         with:
           java-version: ${{ matrix.java }}
           distribution: temurin
-          cache: maven
+
+      - name: Record cache state before build
+        run: |
+          files=$(find "$RUNNER_TEMP/bootstrap-maven" -type f | wc -l)
+          echo "Repository files before build: $files"
+          if [[ "$CACHE_STATE" == "empty" ]]; then
+            test "$files" -eq 0
+          else
+            test "$files" -gt 0
+          fi
+        env:
+          CACHE_STATE: ${{ matrix.cache }}
 
       - name: Build and unit test
-        run: ./mvnw -B install -pl .,deployment,runtime
+        run: ./mvnw -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/bootstrap-maven" install -pl .,deployment,runtime
 
       - name: Integration test (JVM mode)
         run: |
-          ./mvnw -B verify -f integration-tests/pom.xml -DskipITs=false &
+          ./mvnw -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/bootstrap-maven" verify -f integration-tests/pom.xml -DskipITs=false &
           maven_pid=$!
           # Capture discovery/bootstrap hangs before the job timeout removes the JVM.
           (
@@ -60,10 +88,9 @@ jobs:
         with:
           java-version: "21"
           distribution: graalvm-community
-          cache: maven
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build native (runtime + deployment)
-        run: ./mvnw -B install -pl .,deployment,runtime -Pnative-image -Dsurefire.skip=true
+        run: ./mvnw -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/bootstrap-maven" install -pl .,deployment,runtime -Pnative-image -Dsurefire.skip=true
 
       - name: Integration test (native mode)
-        run: ./mvnw -B verify -f integration-tests/pom.xml -Pnative-image -Dsurefire.skip=true
+        run: ./mvnw -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/bootstrap-maven" verify -f integration-tests/pom.xml -Pnative-image -Dsurefire.skip=true
