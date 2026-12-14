@@ -45,7 +45,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <fluency.version>2.7.4</fluency.version>
-        <quarkus.version>3.33.4.1</quarkus.version>
+        <quarkus.version>3.33.5</quarkus.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <versions-maven-plugin.version>2.23.0</versions-maven-plugin.version>
@@ -88,8 +88,6 @@
                             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                             <maven.home>${maven.home}</maven.home>
                             <maven.repo>${settings.localRepository}</maven.repo>
-                            <!-- Avoid parallel bootstrap class-loading deadlocks (quarkusio/quarkus#55317). -->
-                            <quarkus.bootstrap.blocking-task-runner>true</quarkus.bootstrap.blocking-task-runner>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
@@ -101,8 +99,6 @@
                             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                             <maven.home>${maven.home}</maven.home>
                             <maven.repo>${settings.localRepository}</maven.repo>
-                            <!-- Avoid parallel bootstrap class-loading deadlocks (quarkusio/quarkus#55317). -->
-                            <quarkus.bootstrap.blocking-task-runner>true</quarkus.bootstrap.blocking-task-runner>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
