@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import jakarta.annotation.PostConstruct;
@@ -11,7 +12,10 @@ import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.StdScalarSerializer;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.jboss.logging.Logger;
 import org.komamitsu.fluency.Fluency;
@@ -65,7 +69,13 @@ public class FluencyClient {
         var javaTimeFormat = new SimpleModule("FluencyJavaTimeFormat")
                 .addSerializer(Instant.class, ToStringSerializer.instance)
                 .addSerializer(LocalDate.class, ToStringSerializer.instance)
-                .addSerializer(ZonedDateTime.class, ToStringSerializer.instance);
+                .addSerializer(ZonedDateTime.class, new StdScalarSerializer<>(ZonedDateTime.class) {
+                    @Override
+                    public void serialize(ZonedDateTime value, JsonGenerator generator, SerializerProvider provider)
+                            throws IOException {
+                        generator.writeString(DateTimeFormatter.ISO_ZONED_DATE_TIME.format(value));
+                    }
+                });
         var formatterConfig = new FluentdRecordFormatter.Config();
         formatterConfig.setJacksonModules(List.of(javaTimeFormat));
         return new FluentdRecordFormatter(formatterConfig);
@@ -113,9 +123,14 @@ public class FluencyClient {
     /**
      * Emits a record to Fluentd.
      *
+     * <p>{@link Instant}, {@link LocalDate}, and {@link ZonedDateTime} record values are sent as ISO
+     * strings. Convert other {@code java.time} values to strings or numbers before calling this
+     * method.
+     *
      * @param tag the Fluentd tag
      * @param data the record fields
      * @return {@code true} if the record was accepted into the buffer
+     * @throws IllegalArgumentException if a field cannot be serialized
      */
     public boolean emit(String tag, Map<String, Object> data) {
         if (fluency == null) {

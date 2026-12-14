@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -66,7 +67,7 @@ public class QuarkusFluencyFluentdResource {
         data.put("message", resolvedMessage);
         data.put("source", "quarkus-fluency-fluentd");
         data.put("instant", Instant.parse("2026-04-21T06:43:00.123456789Z"));
-        data.put("calendar", Map.of("date", LocalDate.of(2026, 4, 21)));
+        data.put("calendar", List.of(Map.of("date", LocalDate.of(2026, 4, 21))));
         data.put("zoned", ZonedDateTime.parse("2026-04-21T15:43:00+09:00[Asia/Tokyo]"));
         data.put("legacyDate", new Date(0));
 
