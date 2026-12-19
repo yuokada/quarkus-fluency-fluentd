@@ -49,7 +49,7 @@
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
-        <central-publishing-maven-plugin.version>1.3.1</central-publishing-maven-plugin.version>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
@@ -315,7 +315,7 @@
                     </plugin>
                     <!-- Publish to Maven Central via Sonatype Central Portal -->
                     <plugin>
-                        <groupId>io.github.mavenplugins</groupId>
+                        <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
                         <version>${central-publishing-maven-plugin.version}</version>
                         <extensions>true</extensions>
@@ -325,7 +325,7 @@
                             <waitUntil>published</waitUntil>
                             <!-- integration-tests is not a publishable library artifact -->
                             <excludeArtifacts>
-                                <excludeArtifact>io.github.yuokada.quarkus.extension:quarkus-fluency-fluentd-integration-tests</excludeArtifact>
+                                <excludeArtifact>quarkus-fluency-fluentd-integration-tests</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>
