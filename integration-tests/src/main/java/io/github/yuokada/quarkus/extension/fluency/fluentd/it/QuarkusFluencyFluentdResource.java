@@ -35,7 +35,9 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import io.github.yuokada.quarkus.extension.fluency.fluentd.runtime.FluencyClient;
@@ -54,6 +56,13 @@ public class QuarkusFluencyFluentdResource {
     @GET
     public String hello() {
         return "Hello quarkus-fluency-fluentd";
+    }
+
+    @GET
+    @Path("/json")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Map<String, String> json() {
+        return Map.of("status", "ok");
     }
 
     /** Emits a test record and reports whether it was accepted. */

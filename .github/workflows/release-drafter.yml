@@ -16,9 +16,23 @@ jobs:
       contents: write
       pull-requests: read
     steps:
+      - name: Select initial 1.x release baseline
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          releases=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+            --jq '.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("v1."))) | .tag_name')
+          if [ -z "$releases" ]; then
+            echo "from=v0.3.1" >> "$GITHUB_OUTPUT"
+            echo "version=1.0.0" >> "$GITHUB_OUTPUT"
+          fi
       - uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
+          filter-by-range: '>=1.0.0 <2.0.0'
+          from: ${{ steps.baseline.outputs.from }}
+          version: ${{ steps.baseline.outputs.version }}
 
   auto_label:
     name: Auto label pull request

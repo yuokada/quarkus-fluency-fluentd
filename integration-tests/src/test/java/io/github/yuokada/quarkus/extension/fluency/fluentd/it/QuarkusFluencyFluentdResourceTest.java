@@ -33,6 +33,15 @@ public class QuarkusFluencyFluentdResourceTest {
     }
 
     @Test
+    public void testJacksonJsonEndpoint() {
+        given().when()
+                .get("/quarkus-fluency-fluentd/json")
+                .then()
+                .statusCode(200)
+                .body("status", is("ok"));
+    }
+
+    @Test
     public void testStatusEndpoint() {
         // No real Fluentd in tests — expect 200 (connected) or 503 (disconnected), not a 5xx crash
         int status = given().when()

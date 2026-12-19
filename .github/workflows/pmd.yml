@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
       - name: Generate PMD reports (non-blocking)
         # Allow more time for Maven Central rate limits; Resolver honors Retry-After.

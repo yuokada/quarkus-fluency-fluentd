@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [ "17", "25" ]
+        java: [ "21", "25" ]
 
     steps:
       - uses: actions/checkout@v7
@@ -52,14 +52,14 @@ jobs:
     name: Native image test
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v7
-      - name: Set up GraalVM
+      - name: Set up Mandrel
         uses: graalvm/setup-graalvm@v1
         with:
-          java-version: "21"
-          distribution: graalvm-community
+          version: "mandrel-25.0.5.1-Final"
+          java-version: "25"
+          distribution: mandrel
           cache: maven
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build native (runtime + deployment)

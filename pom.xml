@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.yuokada.quarkus.extension</groupId>
     <artifactId>quarkus-fluency-fluentd-parent</artifactId>
-    <version>0.3.3-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Quarkus Fluency Fluentd - Parent</name>
     <description>A Quarkus extension that integrates Fluency (Fluentd/Fluent Bit client) with Quarkus</description>
@@ -41,11 +41,11 @@
     <properties>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <failsafe-plugin.version>${surefire-plugin.version}</failsafe-plugin.version>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <fluency.version>2.7.4</fluency.version>
-        <quarkus.version>3.33.4.1</quarkus.version>
+        <quarkus.version>4.0.2.1</quarkus.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
@@ -88,8 +88,6 @@
                             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                             <maven.home>${maven.home}</maven.home>
                             <maven.repo>${settings.localRepository}</maven.repo>
-                            <!-- Avoid parallel bootstrap class-loading deadlocks (quarkusio/quarkus#55317). -->
-                            <quarkus.bootstrap.blocking-task-runner>true</quarkus.bootstrap.blocking-task-runner>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
@@ -101,8 +99,6 @@
                             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                             <maven.home>${maven.home}</maven.home>
                             <maven.repo>${settings.localRepository}</maven.repo>
-                            <!-- Avoid parallel bootstrap class-loading deadlocks (quarkusio/quarkus#55317). -->
-                            <quarkus.bootstrap.blocking-task-runner>true</quarkus.bootstrap.blocking-task-runner>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
