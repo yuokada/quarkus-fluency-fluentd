@@ -26,10 +26,10 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
       - name: Run Checkstyle (per-execution violation threshold)
-        run: mvn -B -ntp -Pcheckstyle-trial validate
+        run: ./mvnw -B -ntp -Pcheckstyle-trial validate
       - name: Render Checkstyle summary
         if: always()
         run: python3 .github/scripts/checkstyle_report.py >> "$GITHUB_STEP_SUMMARY"

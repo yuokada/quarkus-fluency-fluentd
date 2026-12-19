@@ -2,16 +2,28 @@
 [![CI](https://github.com/yuokada/quarkus-fluency-fluentd/actions/workflows/ci.yml/badge.svg)](https://github.com/yuokada/quarkus-fluency-fluentd/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yuokada.quarkus.extension/quarkus-fluency-fluentd)](https://central.sonatype.com/artifact/io.github.yuokada.quarkus.extension/quarkus-fluency-fluentd)
 [![Javadoc](https://javadoc.io/badge2/io.github.yuokada.quarkus.extension/quarkus-fluency-fluentd/javadoc.svg)](https://javadoc.io/doc/io.github.yuokada.quarkus.extension/quarkus-fluency-fluentd)
-[![Java 17+](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net/)
+[![Java 21+](https://img.shields.io/badge/Java-21%2B-blue)](https://adoptium.net/)
 
 A Quarkus extension that integrates [Fluency](https://github.com/komamitsu/fluency) — a high-performance [Fluentd](https://www.fluentd.org/) / [Fluent Bit](https://fluentbit.io/) client for Java — into your Quarkus application as a managed CDI bean.
 
 > This extension addresses the direct Fluentd integration request raised in [quarkusio/quarkus#453](https://github.com/quarkusio/quarkus/issues/453).
 
+## Compatibility
+
+| Quarkus | Extension | Java | Branch |
+| --- | --- | --- | --- |
+| 3.33 LTS | 0.3.x | 17+ | [maintenance/3.33](https://github.com/yuokada/quarkus-fluency-fluentd/tree/maintenance/3.33) |
+| 4.x | 1.x (under development) | 21+ | `master` |
+
+The 1.x series targets Quarkus 4.0.2.1 initially. The existing 0.3.x series remains available for Quarkus 3.33 LTS. Use the latest published version for your Quarkus series; the snapshot example below requires a local build until 1.0.0 is published.
+
+Fluency 2.7.4 uses Jackson 2 for its MessagePack formatter. Quarkus 4 manages both Jackson 2 and Jackson 3 in its BOM, so the extension retains the Jackson 2 formatter to preserve Fluentd payload compatibility.
+
 ## Prerequisites
 
-- Java 17+
+- Java 21+
 - Maven 3.9+
+- GraalVM for JDK 25 for native builds
 - A running Fluentd or Fluent Bit instance (optional for development — the client degrades gracefully if unavailable)
 
 ## Installation
@@ -22,7 +34,7 @@ Add the runtime artifact to your project:
 <dependency>
     <groupId>io.github.yuokada.quarkus.extension</groupId>
     <artifactId>quarkus-fluency-fluentd</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -127,7 +139,7 @@ The `spotless:check` goal is bound to the `verify` phase, so CI will fail on unf
 
 Checkstyle checks naming, nesting depth, cyclomatic complexity, star imports, parameter counts, and method length. The production and test source sets use separate rule files: `checkstyle/main.xml` and `checkstyle/test.xml`.
 
-Run the checks from the repository root (Java 17+ and Maven 3.9+):
+Run the checks from the repository root (Java 21+ and Maven 3.9+):
 
 ```bash
 ./mvnw -Pcheckstyle-trial validate
@@ -198,7 +210,7 @@ Before starting a release, make sure the following are configured:
 3. Push the release commit and tag to GitHub:
 
    ```bash
-   git push origin master
+   git push origin master # 1.x; use maintenance/3.33 for 0.3.x
    git push origin vX.Y.Z
    ```
 

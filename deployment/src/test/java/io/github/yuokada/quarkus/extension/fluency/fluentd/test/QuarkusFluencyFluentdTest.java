@@ -8,15 +8,15 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 
 import io.github.yuokada.quarkus.extension.fluency.fluentd.runtime.ValidatingFluencyClient;
 
 public class QuarkusFluencyFluentdTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest unitTest =
-            new QuarkusUnitTest().setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class));
+    static final QuarkusExtensionTest unitTest =
+            new QuarkusExtensionTest().setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class));
 
     @Inject
     ValidatingFluencyClient validatingClient;
@@ -64,7 +64,7 @@ public class QuarkusFluencyFluentdTest {
 class FluencyConfigValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest unitTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest unitTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.host", " ")
             .assertException(t -> Assertions.assertTrue(
@@ -90,7 +90,7 @@ class FluencyConfigValidationTest {
 class FluencyConfigPortValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest zeroPortTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest zeroPortTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.port", "0")
             .assertException(t -> Assertions.assertTrue(
@@ -106,7 +106,7 @@ class FluencyConfigPortValidationTest {
 class FluencyConfigBufferSizeValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest negativeBufferTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest negativeBufferTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.buffer-chunk-initial-size", "-1")
             .assertException(t -> Assertions.assertTrue(
@@ -122,7 +122,7 @@ class FluencyConfigBufferSizeValidationTest {
 class FluencyConfigBufferSizeCrossFieldValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest initialSizeGeRetentionSizeTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest initialSizeGeRetentionSizeTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.buffer-chunk-initial-size", "8388608")
             .overrideConfigKey("quarkus.fluency.buffer-chunk-retention-size", "4194304")
@@ -140,7 +140,7 @@ class FluencyConfigBufferSizeCrossFieldValidationTest {
 class FluencyConfigSenderMaxRetryCountValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest negativeSenderMaxRetryCountTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest negativeSenderMaxRetryCountTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.sender-max-retry-count", "-1")
             .assertException(t -> Assertions.assertTrue(
@@ -156,7 +156,7 @@ class FluencyConfigSenderMaxRetryCountValidationTest {
 class FluencyConfigBufferChunkRetentionTimeMillisValidationTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest zeroRetentionTimeTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest zeroRetentionTimeTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.fluency.buffer-chunk-retention-time-millis", "0")
             .assertException(t -> Assertions.assertTrue(

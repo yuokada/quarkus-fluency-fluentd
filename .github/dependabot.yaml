@@ -26,6 +26,35 @@ updates:
           - "org.apache.maven.plugins*"
     ignore:
       - dependency-name: "io.quarkus:*"
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: "io.quarkus.platform:*"
+        update-types: [ "version-update:semver-major" ]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "maintenance/3.33"
+    schedule:
+      interval: "monthly"
+      day: "saturday"
+      time: "07:00"
+      timezone: "Asia/Tokyo"
+    commit-message:
+      prefix: "deps"
+  - package-ecosystem: "maven"
+    directory: "/"
+    target-branch: "maintenance/3.33"
+    schedule:
+      interval: "monthly"
+      day: "saturday"
+      time: "07:00"
+      timezone: "Asia/Tokyo"
+    commit-message:
+      prefix: "deps"
+    groups:
+      maven-plugin-dependencies:
+        patterns:
+          - "org.apache.maven.plugins*"
+    ignore:
+      - dependency-name: "io.quarkus:*"
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
       - dependency-name: "io.quarkus.platform:*"
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]

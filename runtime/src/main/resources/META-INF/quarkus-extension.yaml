@@ -7,7 +7,7 @@ metadata:
     - fluency
     - logging
     - log-forwarding
-  guide: https://github.com/yuokada/quarkus-fluency-fluentd/blob/main/README.md
+  guide: https://github.com/yuokada/quarkus-fluency-fluentd/blob/master/README.md
   categories:
     - "logging"
   status: "preview"
