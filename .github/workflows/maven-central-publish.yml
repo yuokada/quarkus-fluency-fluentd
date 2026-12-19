@@ -25,7 +25,7 @@ jobs:
         server-username: CENTRAL_USERNAME
         server-password: CENTRAL_PASSWORD
         gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-        gpg-passphrase: GPG_PASSPHRASE
+        gpg-passphrase-env-var: GPG_PASSPHRASE
         settings-path: ${{ github.workspace }} # location for the settings.xml file
 
     - name: Build with Maven
