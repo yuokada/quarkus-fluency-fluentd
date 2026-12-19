@@ -23,7 +23,7 @@ jobs:
         cache: maven
         server-id: central
         server-username: CENTRAL_USERNAME
-        server-password: CENTRAL_PASSWORD
+        server-password-env-var: CENTRAL_PASSWORD
         gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
         gpg-passphrase-env-var: GPG_PASSPHRASE
         settings-path: ${{ github.workspace }} # location for the settings.xml file
