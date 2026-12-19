@@ -22,7 +22,7 @@ jobs:
         distribution: 'temurin'
         cache: maven
         server-id: central
-        server-username: CENTRAL_USERNAME
+        server-username-env-var: CENTRAL_USERNAME
         server-password-env-var: CENTRAL_PASSWORD
         gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
         gpg-passphrase-env-var: GPG_PASSPHRASE
