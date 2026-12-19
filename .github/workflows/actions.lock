@@ -19,7 +19,7 @@ workflows:
         - 'actions/setup-java@v6'
         - 'actions/upload-artifact@v7'
     '.github/workflows/release-drafter.yml':
-        - 'release-drafter/release-drafter@v7'
+        - 'release-drafter/release-drafter@v8'
     '.github/workflows/scc.yml':
         - 'actions/checkout@v7'
 dependencies:
@@ -43,8 +43,8 @@ dependencies:
         commit: 'sha1-aa9f8f0403ea5923f3136e7d965d41f98c28ac37'
         owner_id: 10176827
         repo_id: 443997241
-    'release-drafter/release-drafter@v7':
-        ref: 'v7'
-        commit: 'sha1-d1a19e60e81a7e650d00a7de9277f87e439117ea'
+    'release-drafter/release-drafter@v8':
+        ref: 'v8'
+        commit: 'sha1-219950ee989b0cc9e6515de35a006bb6686309b7'
         owner_id: 58292376
         repo_id: 139022359
